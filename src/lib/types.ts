@@ -1,0 +1,79 @@
+export type Sex = 'disi' | 'erkek'
+export type AnimalStatus = 'aktif' | 'satildi' | 'oldu'
+
+/** Ortak alanlar: ileride bulut senkronizasyonu için UUID kimlik ve güncelleme zamanı. */
+export interface Base {
+  id: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Animal extends Base {
+  tag: string // küpe / kulak numarası
+  name?: string
+  breed?: string
+  sex: Sex
+  birthDate?: string // YYYY-MM-DD
+  motherId?: string
+  fatherId?: string
+  birthWeight?: number
+  status: AnimalStatus
+  notes?: string
+}
+
+export interface WeightRecord extends Base {
+  animalId: string
+  date: string
+  kg: number
+}
+
+export type HealthType = 'asi' | 'ilac' | 'veteriner' | 'tedavi'
+
+export interface HealthEvent extends Base {
+  animalId: string
+  type: HealthType
+  date: string
+  product?: string // aşı / ilaç adı
+  dose?: string
+  vet?: string
+  notes?: string
+  milkWithdrawalDays?: number // süt yasal bekleme süresi (gün)
+  meatWithdrawalDays?: number // et yasal bekleme süresi (gün)
+  nextDueDate?: string // tekrar / rapel tarihi
+  stockItemId?: string
+  quantityUsed?: number
+}
+
+export type PregnancyResult = 'beklemede' | 'gebe' | 'bos'
+
+export interface Breeding extends Base {
+  eweId: string
+  ramId?: string
+  date: string // aşım / tohumlama tarihi
+  method: 'dogal' | 'suni'
+  pregnancyCheckDate?: string
+  pregnancyResult: PregnancyResult
+  lambingDate?: string
+  lambCount?: number
+  notes?: string
+}
+
+export type StockCategory = 'yem' | 'saman' | 'ilac' | 'malzeme'
+
+export interface StockItem extends Base {
+  name: string
+  category: StockCategory
+  unit: string // kg, balya, doz, adet...
+  quantity: number
+  minQuantity: number
+  unitCost?: number // TL / birim
+  dailyUsage?: number // sürünün günlük tüketimi (birim)
+  notes?: string
+}
+
+export interface StockMovement extends Base {
+  itemId: string
+  date: string
+  delta: number // + giriş, - çıkış
+  note?: string
+}

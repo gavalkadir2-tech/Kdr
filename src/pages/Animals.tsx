@@ -1,0 +1,66 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Badge, Empty, SEX_LABEL } from '../components/ui'
+import { db } from '../lib/db'
+import { ageText } from '../lib/logic'
+import type { AnimalStatus, Sex } from '../lib/types'
+
+export const STATUS_LABEL: Record<AnimalStatus, string> = { aktif: 'Aktif', satildi: 'Satıldı', oldu: 'Öldü' }
+
+export default function Animals() {
+  const [q, setQ] = useState('')
+  const [sex, setSex] = useState<Sex | ''>('')
+  const [status, setStatus] = useState<AnimalStatus | 'hepsi'>('aktif')
+  const animals = useLiveQuery(() => db.animals.orderBy('tag').toArray()) ?? []
+  const needle = q.trim().toLocaleLowerCase('tr')
+  const list = animals.filter(
+    (a) =>
+      (status === 'hepsi' || a.status === status) &&
+      (!sex || a.sex === sex) &&
+      (!needle || [a.tag, a.name, a.breed].some((v) => v?.toLocaleLowerCase('tr').includes(needle))),
+  )
+
+  return (
+    <div className="stack">
+      <div className="toolbar">
+        <input type="search" placeholder="Küpe no, ad veya cins ara" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Link className="btn" to="/hayvanlar/yeni">+ Ekle</Link>
+      </div>
+      <div className="chips">
+        {(['', 'disi', 'erkek'] as const).map((s) => (
+          <button key={s} type="button" className={sex === s ? 'chip on' : 'chip'} onClick={() => setSex(s)}>
+            {s ? SEX_LABEL[s] : 'Tümü'}
+          </button>
+        ))}
+        <select value={status} onChange={(e) => setStatus(e.target.value as AnimalStatus | 'hepsi')}>
+          <option value="aktif">Aktif</option>
+          <option value="satildi">Satılan</option>
+          <option value="oldu">Ölen</option>
+          <option value="hepsi">Hepsi</option>
+        </select>
+      </div>
+      <p className="muted">{list.length} hayvan</p>
+      {list.length === 0 ? (
+        <Empty>Kayıt bulunamadı.</Empty>
+      ) : (
+        <ul className="list card">
+          {list.map((a) => (
+            <li key={a.id}>
+              <Link className="row" to={`/hayvanlar/${a.id}`}>
+                <div className="row-main">
+                  <span><b>{a.tag}</b>{a.name ? ` · ${a.name}` : ''}</span>
+                  <small>{[a.breed, ageText(a.birthDate)].filter(Boolean).join(' · ')}</small>
+                </div>
+                <div className="row-side">
+                  <Badge tone={a.sex === 'disi' ? 'green' : 'blue'}>{SEX_LABEL[a.sex]}</Badge>
+                  {a.status !== 'aktif' && <Badge>{STATUS_LABEL[a.status]}</Badge>}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
