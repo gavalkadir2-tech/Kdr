@@ -19,10 +19,11 @@ const PRESETS: { product: string; type: HealthType; repeatDays?: number }[] = [
   { product: 'Dış parazit ilacı', type: 'ilac', repeatDays: 90 },
 ]
 
-export function HealthForm({ animalId, onClose }: { animalId?: string; onClose: () => void }) {
+export function HealthForm({ animalId, preselected, onClose }: { animalId?: string; preselected?: string[]; onClose: () => void }) {
   const animals = useLiveQuery(() => db.animals.where('status').equals('aktif').sortBy('tag')) ?? []
+  const groups = useLiveQuery(() => db.groups.orderBy('name').toArray()) ?? []
   const meds = useLiveQuery(() => db.stock.where('category').equals('ilac').toArray()) ?? []
-  const [selected, setSelected] = useState<string[]>(animalId ? [animalId] : [])
+  const [selected, setSelected] = useState<string[]>(animalId ? [animalId] : (preselected ?? []))
   const [filter, setFilter] = useState('')
   const [type, setType] = useState<HealthType>('asi')
   const [date, setDate] = useState(todayISO())
@@ -82,6 +83,12 @@ export function HealthForm({ animalId, onClose }: { animalId?: string; onClose: 
               <input type="search" placeholder="Ara" value={filter} onChange={(e) => setFilter(e.target.value)} />
               <button type="button" className="btn ghost small" onClick={() => setSelected(visible.map((a) => a.id))}>Tümü</button>
               <button type="button" className="btn ghost small" onClick={() => setSelected([])}>Temizle</button>
+              {groups.length > 0 && (
+                <select className="w-auto" value="" onChange={(e) => { const g = e.target.value; if (g) setSelected((s) => [...new Set([...s, ...animals.filter((a) => a.groupId === g).map((a) => a.id)])]) }}>
+                  <option value="">+ Grup ekle</option>
+                  {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </select>
+              )}
             </div>
             <div className="checklist">
               {visible.map((a) => (

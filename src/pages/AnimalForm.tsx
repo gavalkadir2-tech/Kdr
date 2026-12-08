@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { GroupSelect } from '../components/groups'
 import { VoiceButton } from '../components/scan'
 import { AnimalSelect, Field, numOrUndef, strOrUndef } from '../components/ui'
 import { db, stamp, touched } from '../lib/db'
@@ -11,16 +12,16 @@ export const BREEDS = ['Akkaraman', 'Morkaraman', 'İvesi (Awassi)', 'Kıvırcı
 
 interface FormState {
   tag: string; name: string; breed: string; sex: Sex; birthDate: string; motherId: string; fatherId: string
-  birthWeight: string; status: AnimalStatus; notes: string; buyPrice: string; buyDate: string; seller: string
+  birthWeight: string; status: AnimalStatus; notes: string; groupId: string; buyPrice: string; buyDate: string; seller: string
 }
-const EMPTY: FormState = { tag: '', name: '', breed: '', sex: 'disi', birthDate: '', motherId: '', fatherId: '', birthWeight: '', status: 'aktif', notes: '', buyPrice: '', buyDate: '', seller: '' }
+const EMPTY: FormState = { tag: '', name: '', breed: '', sex: 'disi', birthDate: '', motherId: '', fatherId: '', birthWeight: '', status: 'aktif', notes: '', groupId: '', buyPrice: '', buyDate: '', seller: '' }
 
 function toForm(a?: Animal): FormState {
   if (!a) return EMPTY
   return {
     tag: a.tag, name: a.name ?? '', breed: a.breed ?? '', sex: a.sex, birthDate: a.birthDate ?? '',
     motherId: a.motherId ?? '', fatherId: a.fatherId ?? '', birthWeight: a.birthWeight?.toString() ?? '',
-    status: a.status, notes: a.notes ?? '', buyPrice: '', buyDate: '', seller: '',
+    status: a.status, notes: a.notes ?? '', groupId: a.groupId ?? '', buyPrice: '', buyDate: '', seller: '',
   }
 }
 
@@ -51,7 +52,7 @@ function AnimalFormInner({ id, existing }: { id?: string; existing?: Animal }) {
     const data = {
       tag, name: strOrUndef(f.name), breed: strOrUndef(f.breed), sex: f.sex, birthDate: strOrUndef(f.birthDate),
       motherId: strOrUndef(f.motherId), fatherId: strOrUndef(f.fatherId), birthWeight: numOrUndef(f.birthWeight),
-      status: f.status, notes: strOrUndef(f.notes),
+      status: f.status, notes: strOrUndef(f.notes), groupId: strOrUndef(f.groupId),
     }
     if (id) {
       await db.animals.update(id, touched(data))
@@ -96,6 +97,7 @@ function AnimalFormInner({ id, existing }: { id?: string; existing?: Animal }) {
         <Field label="Ana"><AnimalSelect sex="disi" value={f.motherId} onChange={(v) => set('motherId', v)} placeholder="Bilinmiyor" excludeId={id} /></Field>
         <Field label="Baba"><AnimalSelect sex="erkek" value={f.fatherId} onChange={(v) => set('fatherId', v)} placeholder="Bilinmiyor" excludeId={id} /></Field>
       </div>
+      <Field label="Grup"><GroupSelect value={f.groupId} onChange={(v) => set('groupId', v)} empty="Grupsuz" /></Field>
       {id && (
         <Field label="Durum">
           <select value={f.status} onChange={(e) => set('status', e.target.value as AnimalStatus)}>

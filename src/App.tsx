@@ -9,6 +9,7 @@ import Animals from './pages/Animals'
 import Breeding from './pages/Breeding'
 import Dashboard from './pages/Dashboard'
 import Finance from './pages/Finance'
+import Groups from './pages/Groups'
 import Health from './pages/Health'
 import More from './pages/More'
 import Pastures from './pages/Pastures'
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/raporlar" element={<Reports />} />
           <Route path="/tartim" element={<Weighing />} />
           <Route path="/verim" element={<Performance />} />
+          <Route path="/gruplar" element={<Groups />} />
           <Route path="*" element={<p className="empty">Sayfa bulunamadı.</p>} />
         </Routes>
       </main>

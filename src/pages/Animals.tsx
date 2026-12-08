@@ -14,6 +14,9 @@ export default function Animals() {
   const [q, setQ] = useState('')
   const [sex, setSex] = useState<Sex | ''>('')
   const [status, setStatus] = useState<AnimalStatus | 'hepsi'>('aktif')
+  const [group, setGroup] = useState('')
+  const groups = useLiveQuery(() => db.groups.orderBy('name').toArray()) ?? []
+  const gMap = new Map(groups.map((g) => [g.id, g]))
   const animals = useLiveQuery(() => db.animals.orderBy('tag').toArray()) ?? []
   const needle = q.trim().toLocaleLowerCase('tr')
   const tagHits = needle ? new Set(findByTag(animals, q).map((a) => a.id)) : undefined
@@ -21,6 +24,7 @@ export default function Animals() {
     (a) =>
       (status === 'hepsi' || a.status === status) &&
       (!sex || a.sex === sex) &&
+      (!group || (group === '-' ? !a.groupId : a.groupId === group)) &&
       (!needle || tagHits!.has(a.id) || [a.name, a.breed].some((v) => v?.toLocaleLowerCase('tr').includes(needle))),
   )
 
@@ -43,6 +47,13 @@ export default function Animals() {
           <option value="oldu">Ölen</option>
           <option value="hepsi">Hepsi</option>
         </select>
+        {groups.length > 0 && (
+          <select value={group} onChange={(e) => setGroup(e.target.value)}>
+            <option value="">Tüm gruplar</option>
+            <option value="-">Grupsuz</option>
+            {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+          </select>
+        )}
       </div>
       <p className="muted">{list.length} hayvan</p>
       {list.length === 0 ? (
@@ -58,6 +69,7 @@ export default function Animals() {
                 </div>
                 <div className="row-side">
                   <Badge tone={a.sex === 'disi' ? 'green' : 'blue'}>{SEX_LABEL[a.sex]}</Badge>
+                  {a.groupId && gMap.get(a.groupId) && <span className="gtag" style={{ borderColor: gMap.get(a.groupId)!.color }}>{gMap.get(a.groupId)!.name}</span>}
                   {a.status !== 'aktif' && <Badge>{STATUS_LABEL[a.status]}</Badge>}
                 </div>
               </Link>

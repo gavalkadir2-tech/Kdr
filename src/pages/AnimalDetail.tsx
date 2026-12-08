@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BreedingForm } from '../components/BreedingForms'
 import { BreedingRow } from '../components/BreedingRow'
+import { GroupName } from '../components/groups'
 import { HEALTH_LABEL, HealthForm } from '../components/HealthForm'
 import { AnimalLink, Badge, Empty, Field, numOrUndef, SEX_LABEL, Sheet, strOrUndef } from '../components/ui'
 import { db, idsWhere, remove, stamp, touched } from '../lib/db'
@@ -58,6 +59,7 @@ export default function AnimalDetail() {
         </div>
         <dl className="facts">
           <dt>Cins</dt><dd>{animal.breed ?? '-'}</dd>
+          <dt>Grup</dt><dd><GroupName id={animal.groupId} empty="-" /></dd>
           <dt>Yaş</dt><dd>{ageText(animal.birthDate)}{animal.birthDate ? ` (${formatDate(animal.birthDate)})` : ''}</dd>
           <dt>Ana</dt><dd><AnimalLink id={animal.motherId} /></dd>
           <dt>Baba</dt><dd><AnimalLink id={animal.fatherId} /></dd>

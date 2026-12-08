@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const ITEMS = [
+  { to: '/gruplar', icon: '🏷️', label: 'Gruplar' },
   { to: '/tartim', icon: '⚖️', label: 'Toplu tartım' },
   { to: '/stok', icon: '🌾', label: 'Yem ve stok' },
   { to: '/verim', icon: '📈', label: 'Verim: kuzu büyümesi, süt, kızgınlık' },
