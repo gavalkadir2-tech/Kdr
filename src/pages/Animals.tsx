@@ -55,7 +55,7 @@ export default function Animals() {
           </select>
         )}
       </div>
-      <p className="muted">{list.length} hayvan</p>
+      <div className="toolbar"><p className="muted">{list.length} hayvan</p><Link className="btn ghost small" to="/ice-aktar">📥 Excel'den yükle</Link></div>
       {list.length === 0 ? (
         <Empty>Kayıt bulunamadı.</Empty>
       ) : (

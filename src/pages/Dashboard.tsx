@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { QuickFind } from '../components/QuickFind'
 import { Badge, Empty } from '../components/ui'
 import { db } from '../lib/db'
+import { shareWhatsApp, tasksText } from '../lib/share'
+import { getFarm } from '../lib/sync'
 import { useReminders } from '../lib/hooks'
 import { dailyFeedCost, formatDate, formatMoney, todayISO, type ReminderKind } from '../lib/logic'
 
@@ -41,10 +43,10 @@ export default function Dashboard() {
       <QuickFind />
       <section className="tiles">
         <Link to="/hayvanlar" className="tile"><b>{stats?.total ?? '…'}</b><span>Aktif hayvan</span></Link>
-        <div className="tile"><b>{stats ? `${stats.ewes} / ${stats.rams}` : '…'}</b><span>Dişi / Erkek</span></div>
+        <div className="tile extra"><b>{stats ? `${stats.ewes} / ${stats.rams}` : '…'}</b><span>Dişi / Erkek</span></div>
         <Link to="/ureme" className="tile"><b>{stats?.pregnant ?? '…'}</b><span>Gebe koyun</span></Link>
-        <div className="tile"><b>{stats?.lambsThisYear ?? '…'}</b><span>Bu yıl doğan kuzu</span></div>
-        <Link to="/stok" className="tile wide">
+        <div className="tile extra"><b>{stats?.lambsThisYear ?? '…'}</b><span>Bu yıl doğan kuzu</span></div>
+        <Link to="/stok" className="tile wide extra">
           <b>{stats ? formatMoney(stats.feed.dailyTotal) : '…'}</b>
           <span>
             Günlük yem maliyeti{stats && stats.feed.headCount > 0 ? ` · baş başına ${formatMoney(stats.feed.perHead)}` : ''}
@@ -53,7 +55,12 @@ export default function Dashboard() {
       </section>
 
       <section className="card">
-        <h2>Yaklaşan işler (14 gün)</h2>
+        <div className="row-top">
+          <h2>Yaklaşan işler (14 gün)</h2>
+          {reminders && reminders.length > 0 && (
+            <button type="button" className="btn ghost small wa" onClick={() => shareWhatsApp(tasksText(reminders, today, getFarm()?.name))}>WhatsApp</button>
+          )}
+        </div>
         {!reminders ? null : reminders.length === 0 ? (
           <Empty>Yaklaşan hatırlatma yok.</Empty>
         ) : (

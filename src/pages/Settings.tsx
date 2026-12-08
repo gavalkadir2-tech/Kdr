@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CloudSync } from '../components/CloudSync'
+import { usePref } from '../lib/prefs'
 import { exportAll, importAll } from '../lib/db'
 import { todayISO } from '../lib/logic'
 import { notificationsSupported, requestNotificationPermission } from '../lib/notify'
@@ -7,6 +8,8 @@ import { notificationsSupported, requestNotificationPermission } from '../lib/no
 export default function Settings() {
   const [perm, setPerm] = useState(notificationsSupported() ? Notification.permission : 'unsupported')
   const [msg, setMsg] = useState('')
+  const [big, setBig] = usePref('buyuk')
+  const [simple, setSimple] = usePref('sade')
 
   async function doExport() {
     const blob = new Blob([await exportAll()], { type: 'application/json' })
@@ -32,6 +35,12 @@ export default function Settings() {
 
   return (
     <div className="stack">
+      <section className="card stack">
+        <h2>Görünüm</h2>
+        <label className="switch"><input type="checkbox" checked={big} onChange={(e) => setBig(e.target.checked)} /> <span><b>Büyük yazı ve düğmeler</b><br /><small className="muted">Sahada, güneşte ya da eldivenle kullanım için</small></span></label>
+        <label className="switch"><input type="checkbox" checked={simple} onChange={(e) => setSimple(e.target.checked)} /> <span><b>Sade görünüm</b><br /><small className="muted">Açıklama yazılarını ve panodaki ek kutuları gizler</small></span></label>
+      </section>
+
       <section className="card stack">
         <h2>Bulut yedek ve eşitleme</h2>
         <CloudSync />

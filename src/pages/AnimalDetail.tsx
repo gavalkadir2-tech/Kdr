@@ -12,6 +12,7 @@ import type { Transaction, WeightRecord } from '../lib/types'
 import { STATUS_LABEL } from './Animals'
 import { HeatForm } from './Performance'
 import { lambGrowth } from '../lib/performance'
+import { animalText, shareWhatsApp } from '../lib/share'
 
 export default function AnimalDetail() {
   const { id = '' } = useParams()
@@ -49,7 +50,15 @@ export default function AnimalDetail() {
             <h1>{animal.tag}</h1>
             {animal.name && <p className="muted">{animal.name}</p>}
           </div>
-          <Link className="btn ghost small" to={`/hayvanlar/${id}/duzenle`}>Düzenle</Link>
+          <div className="chips">
+            <button type="button" className="btn ghost small wa" onClick={async () => shareWhatsApp(animalText(animal, {
+              today: todayISO(), withdrawal: w, lastKg: lastWeight?.kg, lastHealth: health,
+              mother: animal.motherId ? await db.animals.get(animal.motherId) : undefined,
+              father: animal.fatherId ? await db.animals.get(animal.fatherId) : undefined,
+              group: animal.groupId ? (await db.groups.get(animal.groupId))?.name : undefined,
+            }))}>WhatsApp</button>
+            <Link className="btn ghost small" to={`/hayvanlar/${id}/duzenle`}>Düzenle</Link>
+          </div>
         </div>
         <div className="chips">
           <Badge tone={animal.sex === 'disi' ? 'green' : 'blue'}>{SEX_LABEL[animal.sex]}</Badge>

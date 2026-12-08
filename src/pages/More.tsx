@@ -8,6 +8,7 @@ const ITEMS = [
   { to: '/finans', icon: '💰', label: 'Finans' },
   { to: '/mera', icon: '🌿', label: 'Mera ve otlaklar' },
   { to: '/raporlar', icon: '📄', label: 'Raporlar (Excel / PDF)' },
+  { to: '/ice-aktar', icon: '📥', label: "Excel'den hayvan yükle" },
   { to: '/ayarlar', icon: '⚙️', label: 'Ayarlar, yedek ve eşitleme' },
 ]
 

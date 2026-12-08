@@ -154,3 +154,28 @@ td.num { text-align: right; }
 .swatch-btn.on { border-color: var(--text); }
 .checklist.tall { max-height: 50dvh; }
 .gtag { font-size: .7rem; border: 2px solid; border-radius: 999px; padding: 0 .4rem; white-space: nowrap; }
+tr.row-bad td { background: #fbe4e2; }
+tr.row-warn td { background: #fdf0d8; }
+td.wrap { white-space: normal; min-width: 12rem; }
+.btn.wa { color: #128c4a; border-color: #128c4a; }
+.switch { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+.switch input { width: 1.4rem; height: 1.4rem; margin-top: .15rem; flex-shrink: 0; }
+
+/* Büyük yazı / saha modu */
+html.buyuk { font-size: 19px; }
+html.buyuk body { font-size: 1.05rem; }
+html.buyuk .btn { min-height: 52px; padding: .7rem 1.1rem; font-size: 1.05rem; }
+html.buyuk .btn.small { min-height: 44px; padding: .5rem .9rem; font-size: .95rem; }
+html.buyuk input, html.buyuk select, html.buyuk textarea { font-size: 19px; padding: .8rem .8rem; min-height: 52px; }
+html.buyuk .chip { padding: .6rem 1rem; font-size: 1rem; }
+html.buyuk .row { padding: .9rem 0; }
+html.buyuk .bottomnav a { padding: .7rem 0; font-size: .85rem; }
+html.buyuk .bottomnav a span:first-child { font-size: 1.7rem; }
+html.buyuk .icon-btn { font-size: 1.5rem; padding: .4rem .6rem; }
+html.buyuk .check { padding: .6rem 0; }
+html.buyuk .check input { width: 1.5rem; height: 1.5rem; }
+html.buyuk .content { padding-bottom: 7.5rem; }
+html.buyuk .grid2 { grid-template-columns: 1fr; }
+
+/* Sade görünüm */
+html.sade .hint, html.sade .tile.extra { display: none; }
