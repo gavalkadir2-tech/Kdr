@@ -94,3 +94,26 @@ export interface Transaction extends Base {
   party?: string // alıcı / satıcı
   note?: string
 }
+
+export interface Pasture extends Base {
+  name: string
+  areaDecare?: number // dönüm
+  restDays: number // önerilen dinlenme süresi (gün)
+  notes?: string
+}
+
+export interface Grazing extends Base {
+  pastureId: string
+  groupId?: string // boşsa tüm sürü
+  headCount?: number
+  startDate: string
+  plannedDays?: number
+  endDate?: string
+  notes?: string
+}
+
+export interface Group extends Base {
+  name: string // ör. Gebeler, Toklular, Koçlar
+  color?: string
+  notes?: string
+}

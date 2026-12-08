@@ -11,8 +11,9 @@ export const KIND_LABEL: Record<ReminderKind, string> = {
   gebelik: 'Gebelik',
   kuzulama: 'Kuzulama',
   stok: 'Stok',
+  mera: 'Mera',
 }
-const KIND_TONE = { asi: 'blue', bekleme: 'amber', gebelik: 'green', kuzulama: 'green', stok: 'red' } as const
+const KIND_TONE = { asi: 'blue', bekleme: 'amber', gebelik: 'green', kuzulama: 'green', stok: 'red', mera: 'amber' } as const
 
 export default function Dashboard() {
   const reminders = useReminders()
@@ -71,8 +72,7 @@ export default function Dashboard() {
               )
               return (
                 <li key={r.key}>
-                  {r.animalId ? <Link className="row" to={`/hayvanlar/${r.animalId}`}>{body}</Link>
-                    : <Link className="row" to="/stok">{body}</Link>}
+                  <Link className="row" to={r.animalId ? `/hayvanlar/${r.animalId}` : r.kind === 'mera' ? '/mera' : '/stok'}>{body}</Link>
                 </li>
               )
             })}
