@@ -110,3 +110,6 @@ fieldset.lamb { border: 1px solid var(--line); border-radius: 8px; padding: .6re
 .month.has { border-color: var(--primary); background: var(--primary-2); }
 .month-head { display: flex; justify-content: space-between; align-items: baseline; }
 .month ul { margin: .3rem 0 0; padding-left: 1rem; font-size: .9rem; }
+.sync-pill { font-size: .75rem; background: rgba(255,255,255,.15); padding: .2rem .6rem; border-radius: 999px; }
+.code { font-family: ui-monospace, monospace; letter-spacing: .1em; font-size: 1.1rem; }
+.btn:disabled { opacity: .6; }

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { Badge, Empty, Field, numOrUndef, Sheet, strOrUndef } from '../components/ui'
-import { db, moveStock, stamp, touched } from '../lib/db'
+import { db, idsWhere, moveStock, remove, stamp, touched } from '../lib/db'
 import { dailyFeedCost, daysOfStock, formatDate, formatMoney, todayISO } from '../lib/logic'
 import type { StockCategory, StockItem } from '../lib/types'
 
@@ -121,8 +121,8 @@ function ItemForm({ item, onClose }: { item?: StockItem; onClose: () => void }) 
           {item && (
             <button type="button" className="btn ghost danger" onClick={async () => {
               if (!confirm(`${item.name} silinsin mi?`)) return
-              await db.stockMoves.where('itemId').equals(item.id).delete()
-              await db.stock.delete(item.id)
+              await remove('stockMoves', await idsWhere('stockMoves', 'itemId', item.id))
+              await remove('stock', item.id)
               onClose()
             }}>Sil</button>
           )}

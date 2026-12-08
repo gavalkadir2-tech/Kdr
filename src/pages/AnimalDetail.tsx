@@ -5,7 +5,7 @@ import { BreedingForm } from '../components/BreedingForms'
 import { BreedingRow } from '../components/BreedingRow'
 import { HEALTH_LABEL, HealthForm } from '../components/HealthForm'
 import { AnimalLink, Badge, Empty, Field, numOrUndef, SEX_LABEL, Sheet } from '../components/ui'
-import { db, stamp } from '../lib/db'
+import { db, idsWhere, remove, stamp } from '../lib/db'
 import { activeWithdrawal, ageText, formatDate, todayISO, withdrawalEnd } from '../lib/logic'
 import type { WeightRecord } from '../lib/types'
 import { STATUS_LABEL } from './Animals'
@@ -28,14 +28,12 @@ export default function AnimalDetail() {
   const w = activeWithdrawal(health)
   const lastWeight = weights.at(-1)
 
-  async function remove() {
+  async function removeAnimal() {
     if (!confirm(`${animal!.tag} ve tüm kayıtları (sağlık, ağırlık, üreme) silinsin mi? Satış/ölüm için "Durum" alanını kullanmanız önerilir.`)) return
-    await db.transaction('rw', db.animals, db.health, db.weights, db.breedings, async () => {
-      await db.health.where('animalId').equals(id).delete()
-      await db.weights.where('animalId').equals(id).delete()
-      await db.breedings.where('eweId').equals(id).delete()
-      await db.animals.delete(id)
-    })
+    await remove('health', await idsWhere('health', 'animalId', id))
+    await remove('weights', await idsWhere('weights', 'animalId', id))
+    await remove('breedings', await idsWhere('breedings', 'eweId', id))
+    await remove('animals', id)
     nav('/hayvanlar', { replace: true })
   }
 
@@ -84,7 +82,7 @@ export default function AnimalDetail() {
                       </small>
                       {h.notes && <small>{h.notes}</small>}
                     </div>
-                    <button type="button" className="icon-btn" aria-label="Sil" onClick={async () => { if (confirm('Kayıt silinsin mi?')) await db.health.delete(h.id) }}>🗑</button>
+                    <button type="button" className="icon-btn" aria-label="Sil" onClick={async () => { if (confirm('Kayıt silinsin mi?')) await remove('health', h.id) }}>🗑</button>
                   </div>
                 </li>
               )
@@ -105,7 +103,7 @@ export default function AnimalDetail() {
                   <div className="row-main"><span>{wr.kg} kg</span><small>{formatDate(wr.date)}</small></div>
                   <div className="row-side">
                     {diff !== undefined && <small className={diff < 0 ? 'danger' : ''}>{diff >= 0 ? '+' : ''}{diff.toFixed(1)} kg</small>}
-                    <button type="button" className="icon-btn" aria-label="Sil" onClick={() => db.weights.delete(wr.id)}>🗑</button>
+                    <button type="button" className="icon-btn" aria-label="Sil" onClick={() => remove('weights', wr.id)}>🗑</button>
                   </div>
                 </li>
               )
@@ -139,7 +137,7 @@ export default function AnimalDetail() {
         )}
       </section>
 
-      <button type="button" className="btn ghost danger" onClick={remove}>Hayvanı sil</button>
+      <button type="button" className="btn ghost danger" onClick={removeAnimal}>Hayvanı sil</button>
 
       {sheet === 'health' && <HealthForm animalId={id} onClose={() => setSheet(null)} />}
       {sheet === 'breeding' && <BreedingForm eweId={id} onClose={() => setSheet(null)} />}

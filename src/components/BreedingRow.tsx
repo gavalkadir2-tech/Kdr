@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { db } from '../lib/db'
+import { remove } from '../lib/db'
 import { expectedLambingDate, formatDate, pregnancyCheckDue } from '../lib/logic'
 import type { Breeding } from '../lib/types'
 import { LambingForm, PregnancyCheckForm } from './BreedingForms'
@@ -43,7 +43,7 @@ export function BreedingRow({ b, showEwe = true }: { b: Breeding; showEwe?: bool
           type="button"
           className="btn ghost small danger"
           onClick={async () => {
-            if (confirm('Bu üreme kaydı silinsin mi? (Kuzu kayıtları silinmez)')) await db.breedings.delete(b.id)
+            if (confirm('Bu üreme kaydı silinsin mi? (Kuzu kayıtları silinmez)')) await remove('breedings', b.id)
           }}
         >Sil</button>
       </div>

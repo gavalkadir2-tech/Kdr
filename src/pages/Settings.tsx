@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CloudSync } from '../components/CloudSync'
 import { exportAll, importAll } from '../lib/db'
 import { todayISO } from '../lib/logic'
 import { notificationsSupported, requestNotificationPermission } from '../lib/notify'
@@ -31,6 +32,11 @@ export default function Settings() {
 
   return (
     <div className="stack">
+      <section className="card stack">
+        <h2>Bulut yedek ve eşitleme</h2>
+        <CloudSync />
+      </section>
+
       <section className="card stack">
         <h2>Bildirimler</h2>
         <p>Uygulama açıldığında bugünkü ve gecikmiş işler (aşı tekrarı, gebelik kontrolü, kuzulama, bekleme süresi, düşük stok) bildirim olarak gösterilir.</p>

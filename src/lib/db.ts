@@ -1,6 +1,13 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Animal, Base, Breeding, HealthEvent, StockItem, StockMovement, WeightRecord } from './types'
 
+/** Silinen kaydın izi: senkron bu kaydı sunucuda da silindi olarak işaretler. */
+export interface Tombstone {
+  id: string
+  tbl: string
+  deletedAt: string
+}
+
 export class SuruDB extends Dexie {
   animals!: EntityTable<Animal, 'id'>
   weights!: EntityTable<WeightRecord, 'id'>
@@ -8,6 +15,7 @@ export class SuruDB extends Dexie {
   breedings!: EntityTable<Breeding, 'id'>
   stock!: EntityTable<StockItem, 'id'>
   stockMoves!: EntityTable<StockMovement, 'id'>
+  tombstones!: EntityTable<Tombstone, 'id'>
 
   constructor() {
     super('suru')
@@ -19,6 +27,8 @@ export class SuruDB extends Dexie {
       stock: 'id, category, name, updatedAt',
       stockMoves: 'id, itemId, date, updatedAt',
     })
+    // v2: silinen kayıtların izi (bulut senkronu için)
+    this.version(2).stores({ tombstones: 'id, tbl, deletedAt' })
   }
 }
 
@@ -39,7 +49,25 @@ export function touched<T extends object>(changes: T): T & { updatedAt: string }
   return { ...changes, updatedAt: new Date().toISOString() }
 }
 
+/** Senkronlanan ve yedeklenen veri tabloları. */
 export const TABLES = ['animals', 'weights', 'health', 'breedings', 'stock', 'stockMoves'] as const
+export type TableName = (typeof TABLES)[number]
+
+/** Kayıtları siler ve senkron için iz bırakır. Uygulamada silme her zaman bu yolla yapılmalı. */
+export async function remove(tbl: TableName, ids: string | string[]): Promise<void> {
+  const list = Array.isArray(ids) ? ids : [ids]
+  if (list.length === 0) return
+  const deletedAt = new Date().toISOString()
+  await db.transaction('rw', db.table(tbl), db.tombstones, async () => {
+    await db.table(tbl).bulkDelete(list)
+    await db.tombstones.bulkPut(list.map((id) => ({ id, tbl, deletedAt })))
+  })
+}
+
+/** Bir dizinden eşleşen kayıtların kimlikleri. */
+export async function idsWhere(tbl: TableName, index: string, value: string): Promise<string[]> {
+  return (await db.table(tbl).where(index).equals(value).primaryKeys()) as string[]
+}
 
 export async function exportAll(): Promise<string> {
   const data: Record<string, unknown[]> = {}
@@ -57,6 +85,8 @@ export async function importAll(json: string): Promise<void> {
       if (Array.isArray(rows)) await db.table(t).bulkPut(rows)
     }
   })
+  // Geri yüklenen veriler buluta yeniden gönderilsin.
+  localStorage.removeItem('suru:lastPushAt')
 }
 
 /** Stok hareketini kaydeder ve miktarı günceller. */

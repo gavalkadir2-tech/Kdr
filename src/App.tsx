@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { useReminders } from './lib/hooks'
 import { notifyDue } from './lib/notify'
+import { useSyncStatus } from './lib/useSync'
 import AnimalDetail from './pages/AnimalDetail'
 import AnimalForm from './pages/AnimalForm'
 import Animals from './pages/Animals'
@@ -21,6 +22,7 @@ const NAV = [
 
 export default function App() {
   const reminders = useReminders()
+  const sync = useSyncStatus()
   useEffect(() => {
     if (reminders) void notifyDue(reminders)
   }, [reminders])
@@ -29,7 +31,14 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <NavLink to="/" className="brand">Sürü</NavLink>
-        <NavLink to="/ayarlar" className="icon-btn" aria-label="Ayarlar">⚙️</NavLink>
+        <div className="chips">
+          {sync.state !== 'kapali' && (
+            <NavLink to="/ayarlar" className="sync-pill" title={sync.error}>
+              {{ cevrimdisi: '⚪ Çevrimdışı', esitleniyor: '🔄 Eşitleniyor', tamam: '☁️ Güncel', hata: '⚠️ Eşitlenemedi' }[sync.state]}
+            </NavLink>
+          )}
+          <NavLink to="/ayarlar" className="icon-btn" aria-label="Ayarlar">⚙️</NavLink>
+        </div>
       </header>
       <main className="content">
         <Routes>
