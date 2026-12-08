@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent } from 'react'
+import { currentPushSubscription, disablePush, enablePush } from '../lib/push'
 import { supabase } from '../lib/supabase'
 import { getFarm, setFarm, syncNow } from '../lib/sync'
 import { useSyncStatus } from '../lib/useSync'
@@ -52,6 +53,7 @@ export function CloudSync() {
             Durum: {{ kapali: 'kapalı', cevrimdisi: 'çevrimdışı, bağlantı gelince eşitlenecek', esitleniyor: 'eşitleniyor…', tamam: 'güncel', hata: `hata: ${status.error}` }[status.state]}
             {status.lastSyncAt && ` · son eşitleme ${new Date(status.lastSyncAt).toLocaleString('tr-TR')}`}
           </p>
+          <PushToggle busy={busy} run={run} />
           <div className="actions left">
             <button type="button" className="btn" disabled={busy} onClick={() => run(syncNow)}>Şimdi eşitle</button>
             <button type="button" className="btn ghost" onClick={() => { if (confirm('Bu cihaz çiftlikten ayrılsın mı? Yerel veriler silinmez.')) setFarm(undefined) }}>Çiftlikten ayrıl</button>
@@ -135,4 +137,21 @@ function InviteCode({ farmId }: { farmId: string }) {
   }, [farmId])
   if (!code) return null
   return <p>Davet kodu: <b className="code">{code}</b> <span className="muted">(çobanınız bu kodla katılabilir)</span></p>
+}
+
+function PushToggle({ busy, run }: { busy: boolean; run: (fn: () => Promise<void>) => Promise<void> }) {
+  const [on, setOn] = useState<boolean>()
+  useEffect(() => {
+    currentPushSubscription().then((s) => setOn(!!s))
+  }, [])
+  return (
+    <div className="stack">
+      <p><b>Sabah bildirimi:</b> {on ? 'açık. Her sabah 07:00\'de bugünün işleri telefona gelir (uygulama kapalı olsa da).' : 'kapalı.'}</p>
+      <div className="actions left">
+        {on
+          ? <button type="button" className="btn ghost small" disabled={busy} onClick={() => run(async () => { await disablePush(); setOn(false) })}>Bildirimi kapat</button>
+          : <button type="button" className="btn small" disabled={busy} onClick={() => run(async () => { await enablePush(); setOn(true) })}>Sabah bildirimini aç</button>}
+      </div>
+    </div>
+  )
 }

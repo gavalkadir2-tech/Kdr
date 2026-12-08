@@ -44,7 +44,7 @@ export default function Settings() {
           : perm === 'granted' ? <p>✅ Bildirimler açık.</p>
           : perm === 'denied' ? <p className="danger">Bildirimler tarayıcı ayarlarından engellenmiş.</p>
           : <button type="button" className="btn" onClick={async () => setPerm(await requestNotificationPermission())}>Bildirimlere izin ver</button>}
-        <p className="hint">Uygulama kapalıyken bildirim ve SMS, bulut senkronizasyonu ile birlikte gelecek.</p>
+        <p className="hint">Uygulama kapalıyken de bildirim almak için yukarıda bulut eşitlemeye bağlanıp "Sabah bildirimini aç"ı kullanın.</p>
       </section>
 
       <section className="card stack">
