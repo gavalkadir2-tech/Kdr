@@ -1,0 +1,19 @@
+import { Link } from 'react-router-dom'
+
+const ITEMS = [
+  { to: '/stok', icon: '🌾', label: 'Yem ve stok' },
+  { to: '/finans', icon: '💰', label: 'Finans' },
+  { to: '/ayarlar', icon: '⚙️', label: 'Ayarlar, yedek ve eşitleme' },
+]
+
+export default function More() {
+  return (
+    <ul className="list card">
+      {ITEMS.map((i) => (
+        <li key={i.to}>
+          <Link className="row" to={i.to}><span>{i.icon} {i.label}</span><span className="muted">›</span></Link>
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -8,7 +8,9 @@ import AnimalForm from './pages/AnimalForm'
 import Animals from './pages/Animals'
 import Breeding from './pages/Breeding'
 import Dashboard from './pages/Dashboard'
+import Finance from './pages/Finance'
 import Health from './pages/Health'
+import More from './pages/More'
 import Settings from './pages/Settings'
 import Stock from './pages/Stock'
 
@@ -17,7 +19,7 @@ const NAV = [
   { to: '/hayvanlar', label: 'Sürü', icon: '🐑' },
   { to: '/saglik', label: 'Sağlık', icon: '💉' },
   { to: '/ureme', label: 'Üreme', icon: '🍼' },
-  { to: '/stok', label: 'Stok', icon: '🌾' },
+  { to: '/daha', label: 'Daha', icon: '☰' },
 ]
 
 export default function App() {
@@ -51,6 +53,8 @@ export default function App() {
           <Route path="/ureme" element={<Breeding />} />
           <Route path="/stok" element={<Stock />} />
           <Route path="/ayarlar" element={<Settings />} />
+          <Route path="/finans" element={<Finance />} />
+          <Route path="/daha" element={<More />} />
           <Route path="*" element={<p className="empty">Sayfa bulunamadı.</p>} />
         </Routes>
       </main>

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Animal, Base, Breeding, HealthEvent, StockItem, StockMovement, WeightRecord } from './types'
+import type { Animal, Base, Breeding, HealthEvent, StockItem, StockMovement, Transaction, WeightRecord } from './types'
 
 /** Silinen kaydın izi: senkron bu kaydı sunucuda da silindi olarak işaretler. */
 export interface Tombstone {
@@ -16,6 +16,7 @@ export class SuruDB extends Dexie {
   stock!: EntityTable<StockItem, 'id'>
   stockMoves!: EntityTable<StockMovement, 'id'>
   tombstones!: EntityTable<Tombstone, 'id'>
+  transactions!: EntityTable<Transaction, 'id'>
 
   constructor() {
     super('suru')
@@ -29,6 +30,8 @@ export class SuruDB extends Dexie {
     })
     // v2: silinen kayıtların izi (bulut senkronu için)
     this.version(2).stores({ tombstones: 'id, tbl, deletedAt' })
+    // v3: finans
+    this.version(3).stores({ transactions: 'id, date, type, category, animalId, updatedAt' })
   }
 }
 
@@ -50,7 +53,7 @@ export function touched<T extends object>(changes: T): T & { updatedAt: string }
 }
 
 /** Senkronlanan ve yedeklenen veri tabloları. */
-export const TABLES = ['animals', 'weights', 'health', 'breedings', 'stock', 'stockMoves'] as const
+export const TABLES = ['animals', 'weights', 'health', 'breedings', 'stock', 'stockMoves', 'transactions'] as const
 export type TableName = (typeof TABLES)[number]
 
 /** Kayıtları siler ve senkron için iz bırakır. Uygulamada silme her zaman bu yolla yapılmalı. */
@@ -90,11 +93,22 @@ export async function importAll(json: string): Promise<void> {
 }
 
 /** Stok hareketini kaydeder ve miktarı günceller. */
-export async function moveStock(itemId: string, delta: number, date: string, note?: string) {
-  await db.transaction('rw', db.stock, db.stockMoves, async () => {
+export async function moveStock(itemId: string, delta: number, date: string, note?: string, cost?: number) {
+  await db.transaction('rw', db.stock, db.stockMoves, db.transactions, async () => {
     const item = await db.stock.get(itemId)
     if (!item) throw new Error('Stok kalemi bulunamadı')
-    await db.stock.update(itemId, touched({ quantity: Math.round((item.quantity + delta) * 1000) / 1000 }))
+    const changes: Partial<StockItem> = { quantity: Math.round((item.quantity + delta) * 1000) / 1000 }
+    // Alımda birim fiyatı güncelle, gider olarak finansa işle.
+    if (cost && delta > 0) {
+      changes.unitCost = Math.round((cost / delta) * 100) / 100
+      await db.transactions.add(stamp<Transaction>({
+        date, type: 'gider', category: STOCK_CATEGORY_TX[item.category], amount: cost, stockItemId: itemId, quantity: delta,
+        note: `${item.name} alımı${note ? ` · ${note}` : ''}`,
+      }))
+    }
+    await db.stock.update(itemId, touched(changes))
     await db.stockMoves.add(stamp<StockMovement>({ itemId, date, delta, note }))
   })
 }
+
+const STOCK_CATEGORY_TX: Record<StockItem['category'], string> = { yem: 'Yem', saman: 'Yem', ilac: 'İlaç / veteriner', malzeme: 'Malzeme / ekipman' }

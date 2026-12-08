@@ -4,16 +4,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BreedingForm } from '../components/BreedingForms'
 import { BreedingRow } from '../components/BreedingRow'
 import { HEALTH_LABEL, HealthForm } from '../components/HealthForm'
-import { AnimalLink, Badge, Empty, Field, numOrUndef, SEX_LABEL, Sheet } from '../components/ui'
-import { db, idsWhere, remove, stamp } from '../lib/db'
+import { AnimalLink, Badge, Empty, Field, numOrUndef, SEX_LABEL, Sheet, strOrUndef } from '../components/ui'
+import { db, idsWhere, remove, stamp, touched } from '../lib/db'
 import { activeWithdrawal, ageText, formatDate, todayISO, withdrawalEnd } from '../lib/logic'
-import type { WeightRecord } from '../lib/types'
+import type { Transaction, WeightRecord } from '../lib/types'
 import { STATUS_LABEL } from './Animals'
 
 export default function AnimalDetail() {
   const { id = '' } = useParams()
   const nav = useNavigate()
-  const [sheet, setSheet] = useState<'health' | 'weight' | 'breeding' | null>(null)
+  const [sheet, setSheet] = useState<'health' | 'weight' | 'breeding' | 'exit' | null>(null)
   const animal = useLiveQuery(() => db.animals.get(id), [id])
   const health = useLiveQuery(() => db.health.where('animalId').equals(id).reverse().sortBy('date'), [id]) ?? []
   const weights = useLiveQuery(() => db.weights.where('animalId').equals(id).sortBy('date'), [id]) ?? []
@@ -59,6 +59,7 @@ export default function AnimalDetail() {
           <dt>Ana</dt><dd><AnimalLink id={animal.motherId} /></dd>
           <dt>Baba</dt><dd><AnimalLink id={animal.fatherId} /></dd>
           <dt>Doğum ağırlığı</dt><dd>{animal.birthWeight ? `${animal.birthWeight} kg` : '-'}</dd>
+          {animal.exitDate && <><dt>Çıkış</dt><dd>{formatDate(animal.exitDate)}{animal.exitReason ? ` · ${animal.exitReason}` : ''}</dd></>}
           <dt>Son ağırlık</dt><dd>{lastWeight ? `${lastWeight.kg} kg (${formatDate(lastWeight.date)})` : '-'}</dd>
         </dl>
         {animal.notes && <p className="notes">{animal.notes}</p>}
@@ -137,11 +138,15 @@ export default function AnimalDetail() {
         )}
       </section>
 
-      <button type="button" className="btn ghost danger" onClick={removeAnimal}>Hayvanı sil</button>
+      <div className="actions left">
+        {animal.status === 'aktif' && <button type="button" className="btn ghost" onClick={() => setSheet('exit')}>Sat / sürüden çıkar</button>}
+        <button type="button" className="btn ghost danger" onClick={removeAnimal}>Hayvanı sil</button>
+      </div>
 
       {sheet === 'health' && <HealthForm animalId={id} onClose={() => setSheet(null)} />}
       {sheet === 'breeding' && <BreedingForm eweId={id} onClose={() => setSheet(null)} />}
       {sheet === 'weight' && <WeightForm animalId={id} onClose={() => setSheet(null)} />}
+      {sheet === 'exit' && <ExitForm animalId={id} onClose={() => setSheet(null)} />}
     </div>
   )
 }
@@ -163,6 +168,53 @@ function WeightForm({ animalId, onClose }: { animalId: string; onClose: () => vo
           <Field label="Tarih"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
           <Field label="Ağırlık (kg)"><input inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} required autoFocus /></Field>
         </div>
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={onClose}>Vazgeç</button>
+          <button className="btn">Kaydet</button>
+        </div>
+      </form>
+    </Sheet>
+  )
+}
+
+function ExitForm({ animalId, onClose }: { animalId: string; onClose: () => void }) {
+  const [kind, setKind] = useState<'satis' | 'kesim' | 'olum'>('satis')
+  const [date, setDate] = useState(todayISO())
+  const [price, setPrice] = useState('')
+  const [party, setParty] = useState('')
+  const [reason, setReason] = useState('')
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    const amount = numOrUndef(price)
+    const label = { satis: 'Satış', kesim: 'Kesim', olum: 'Ölüm' }[kind]
+    await db.transaction('rw', db.animals, db.transactions, async () => {
+      await db.animals.update(animalId, touched({
+        status: kind === 'olum' ? 'oldu' as const : 'satildi' as const, exitDate: date,
+        exitReason: [label, strOrUndef(reason)].filter(Boolean).join(': '),
+      }))
+      if (amount && kind !== 'olum') {
+        await db.transactions.add(stamp<Transaction>({
+          date, type: 'gelir', category: 'Hayvan satışı', amount, animalId, party: strOrUndef(party), note: kind === 'kesim' ? 'Kesim' : undefined,
+        }))
+      }
+    })
+    onClose()
+  }
+  return (
+    <Sheet title="Sürüden çıkar" onClose={onClose}>
+      <form className="stack" onSubmit={save}>
+        <div className="chips">
+          {(['satis', 'kesim', 'olum'] as const).map((k) => (
+            <button key={k} type="button" className={kind === k ? 'chip on' : 'chip'} onClick={() => setKind(k)}>{{ satis: 'Satış', kesim: 'Kesim', olum: 'Ölüm' }[k]}</button>
+          ))}
+        </div>
+        <div className="grid2">
+          <Field label="Tarih"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+          {kind !== 'olum' && <Field label="Satış fiyatı (TL)"><input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
+        </div>
+        {kind !== 'olum' && <Field label="Alıcı"><input value={party} onChange={(e) => setParty(e.target.value)} /></Field>}
+        <Field label={kind === 'olum' ? 'Ölüm nedeni' : 'Not'}><input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+        <p className="hint">Satış/ölüm bildirimini e-Devlet / TÜRKVET üzerinden yasal süre içinde yapmayı unutmayın.</p>
         <div className="actions">
           <button type="button" className="btn ghost" onClick={onClose}>Vazgeç</button>
           <button className="btn">Kaydet</button>

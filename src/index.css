@@ -113,3 +113,15 @@ fieldset.lamb { border: 1px solid var(--line); border-radius: 8px; padding: .6re
 .sync-pill { font-size: .75rem; background: rgba(255,255,255,.15); padding: .2rem .6rem; border-radius: 999px; }
 .code { font-family: ui-monospace, monospace; letter-spacing: .1em; font-size: 1.1rem; }
 .btn:disabled { opacity: .6; }
+.pos { color: var(--primary); }
+.row.link.full { width: 100%; }
+.bars { display: flex; gap: .35rem; align-items: flex-end; height: 140px; overflow-x: auto; }
+.bar-col { flex: 1; min-width: 28px; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.bar-pair { flex: 1; width: 100%; display: flex; gap: 2px; align-items: flex-end; justify-content: center; }
+.bar { width: 45%; max-width: 14px; border-radius: 3px 3px 0 0; min-height: 1px; }
+.bar.inc, .dot.inc { background: var(--primary); }
+.bar.exp, .dot.exp { background: #c96a3a; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 .2rem 0 .6rem; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .7rem; }
+details[open] { display: flex; flex-direction: column; gap: .6rem; }
+summary { cursor: pointer; font-weight: 600; }

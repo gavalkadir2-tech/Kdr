@@ -139,13 +139,14 @@ function MoveForm({ item, onClose }: { item: StockItem; onClose: () => void }) {
   const [amount, setAmount] = useState('')
   const [date, setDate] = useState(todayISO())
   const [note, setNote] = useState('')
+  const [cost, setCost] = useState('')
   const moves = useLiveQuery(() => db.stockMoves.where('itemId').equals(item.id).reverse().sortBy('date'), [item.id]) ?? []
 
   async function save(e: FormEvent) {
     e.preventDefault()
     const n = numOrUndef(amount)
     if (!n) return
-    await moveStock(item.id, dir === 'in' ? n : -n, date, strOrUndef(note))
+    await moveStock(item.id, dir === 'in' ? n : -n, date, strOrUndef(note), dir === 'in' ? numOrUndef(cost) : undefined)
     onClose()
   }
 
@@ -160,6 +161,11 @@ function MoveForm({ item, onClose }: { item: StockItem; onClose: () => void }) {
           <Field label={`Miktar (${item.unit})`}><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus /></Field>
           <Field label="Tarih"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         </div>
+        {dir === 'in' && (
+          <Field label="Toplam tutar (TL)" hint="Girilirse gider olarak finansa işlenir ve birim fiyat güncellenir.">
+            <input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
+          </Field>
+        )}
         <Field label="Not"><input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Tedarikçi, fatura no..." /></Field>
         <div className="actions">
           <button type="button" className="btn ghost" onClick={onClose}>Vazgeç</button>

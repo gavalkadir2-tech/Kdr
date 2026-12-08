@@ -3,22 +3,23 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AnimalSelect, Field, numOrUndef, strOrUndef } from '../components/ui'
 import { db, stamp, touched } from '../lib/db'
-import type { Animal, AnimalStatus, Sex } from '../lib/types'
+import { todayISO } from '../lib/logic'
+import type { Animal, AnimalStatus, Sex, Transaction } from '../lib/types'
 
 export const BREEDS = ['Akkaraman', 'Morkaraman', 'İvesi (Awassi)', 'Kıvırcık', 'Merinos', 'Sakız', 'Dağlıç', 'Karayaka', 'Norduz', 'Romanov', 'Melez']
 
 interface FormState {
   tag: string; name: string; breed: string; sex: Sex; birthDate: string; motherId: string; fatherId: string
-  birthWeight: string; status: AnimalStatus; notes: string
+  birthWeight: string; status: AnimalStatus; notes: string; buyPrice: string; buyDate: string; seller: string
 }
-const EMPTY: FormState = { tag: '', name: '', breed: '', sex: 'disi', birthDate: '', motherId: '', fatherId: '', birthWeight: '', status: 'aktif', notes: '' }
+const EMPTY: FormState = { tag: '', name: '', breed: '', sex: 'disi', birthDate: '', motherId: '', fatherId: '', birthWeight: '', status: 'aktif', notes: '', buyPrice: '', buyDate: '', seller: '' }
 
 function toForm(a?: Animal): FormState {
   if (!a) return EMPTY
   return {
     tag: a.tag, name: a.name ?? '', breed: a.breed ?? '', sex: a.sex, birthDate: a.birthDate ?? '',
     motherId: a.motherId ?? '', fatherId: a.fatherId ?? '', birthWeight: a.birthWeight?.toString() ?? '',
-    status: a.status, notes: a.notes ?? '',
+    status: a.status, notes: a.notes ?? '', buyPrice: '', buyDate: '', seller: '',
   }
 }
 
@@ -57,6 +58,12 @@ function AnimalFormInner({ id, existing }: { id?: string; existing?: Animal }) {
     } else {
       const a = stamp<Animal>(data)
       await db.animals.add(a)
+      const price = numOrUndef(f.buyPrice)
+      if (price) {
+        await db.transactions.add(stamp<Transaction>({
+          date: f.buyDate || todayISO(), type: 'gider', category: 'Hayvan alımı', amount: price, animalId: a.id, party: strOrUndef(f.seller),
+        }))
+      }
       nav(`/hayvanlar/${a.id}`, { replace: true })
     }
   }
@@ -96,6 +103,16 @@ function AnimalFormInner({ id, existing }: { id?: string; existing?: Animal }) {
             <option value="oldu">Öldü</option>
           </select>
         </Field>
+      )}
+      {!id && (
+        <details>
+          <summary>Satın alındıysa</summary>
+          <div className="grid2">
+            <Field label="Alış fiyatı (TL)"><input inputMode="decimal" value={f.buyPrice} onChange={(e) => set('buyPrice', e.target.value)} /></Field>
+            <Field label="Alış tarihi"><input type="date" value={f.buyDate} onChange={(e) => set('buyDate', e.target.value)} /></Field>
+          </div>
+          <Field label="Satıcı"><input value={f.seller} onChange={(e) => set('seller', e.target.value)} /></Field>
+        </details>
       )}
       <Field label="Notlar"><textarea rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Field>
       {error && <p className="danger">{error}</p>}

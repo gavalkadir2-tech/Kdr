@@ -18,6 +18,9 @@ export interface Animal extends Base {
   fatherId?: string
   birthWeight?: number
   status: AnimalStatus
+  exitDate?: string // satış / ölüm tarihi
+  exitReason?: string
+  groupId?: string
   notes?: string
 }
 
@@ -75,5 +78,19 @@ export interface StockMovement extends Base {
   itemId: string
   date: string
   delta: number // + giriş, - çıkış
+  note?: string
+}
+
+export type TxType = 'gelir' | 'gider'
+
+export interface Transaction extends Base {
+  date: string
+  type: TxType
+  category: string
+  amount: number // TL
+  animalId?: string // hayvan alım/satışı ise
+  stockItemId?: string // stok alımı ise
+  quantity?: number
+  party?: string // alıcı / satıcı
   note?: string
 }
