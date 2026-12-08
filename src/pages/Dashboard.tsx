@@ -13,8 +13,9 @@ export const KIND_LABEL: Record<ReminderKind, string> = {
   kuzulama: 'Kuzulama',
   stok: 'Stok',
   mera: 'Mera',
+  kizginlik: 'Kızgınlık',
 }
-const KIND_TONE = { asi: 'blue', bekleme: 'amber', gebelik: 'green', kuzulama: 'green', stok: 'red', mera: 'amber' } as const
+const KIND_TONE = { asi: 'blue', bekleme: 'amber', gebelik: 'green', kuzulama: 'green', stok: 'red', mera: 'amber', kizginlik: 'green' } as const
 
 export default function Dashboard() {
   const reminders = useReminders()

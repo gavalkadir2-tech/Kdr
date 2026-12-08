@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 const ITEMS = [
   { to: '/tartim', icon: '⚖️', label: 'Toplu tartım' },
   { to: '/stok', icon: '🌾', label: 'Yem ve stok' },
+  { to: '/verim', icon: '📈', label: 'Verim: kuzu büyümesi, süt, kızgınlık' },
   { to: '/finans', icon: '💰', label: 'Finans' },
   { to: '/mera', icon: '🌿', label: 'Mera ve otlaklar' },
   { to: '/raporlar', icon: '📄', label: 'Raporlar (Excel / PDF)' },

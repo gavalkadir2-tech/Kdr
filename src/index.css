@@ -147,3 +147,5 @@ td.num { text-align: right; }
 .big { font-size: 1.3rem; }
 .big-input { font-size: 1.6rem !important; max-width: 9rem; }
 .w-auto { width: auto; }
+.alert { background: #fdf0d8; color: var(--warn); padding: .6rem .7rem; border-radius: 8px; }
+.bar.wide { width: 70%; max-width: 22px; }

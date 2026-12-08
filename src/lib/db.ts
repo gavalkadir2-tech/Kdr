@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Animal, Base, Breeding, HealthEvent, StockItem, StockMovement, Transaction, WeightRecord, Pasture, Grazing, Group } from './types'
+import type { Animal, Base, Breeding, HealthEvent, StockItem, StockMovement, Transaction, WeightRecord, Pasture, Grazing, Group, MilkRecord, HeatRecord } from './types'
 
 /** Silinen kaydın izi: senkron bu kaydı sunucuda da silindi olarak işaretler. */
 export interface Tombstone {
@@ -20,6 +20,8 @@ export class SuruDB extends Dexie {
   pastures!: EntityTable<Pasture, 'id'>
   grazings!: EntityTable<Grazing, 'id'>
   groups!: EntityTable<Group, 'id'>
+  milk!: EntityTable<MilkRecord, 'id'>
+  heats!: EntityTable<HeatRecord, 'id'>
 
   constructor() {
     super('suru')
@@ -43,6 +45,8 @@ export class SuruDB extends Dexie {
       weights: 'id, animalId, date, createdAt, updatedAt',
       animals: 'id, &tag, sex, status, motherId, fatherId, groupId, updatedAt',
     })
+    // v5: verim
+    this.version(5).stores({ milk: 'id, date, animalId, groupId, updatedAt', heats: 'id, eweId, date, updatedAt' })
   }
 }
 
@@ -64,7 +68,7 @@ export function touched<T extends object>(changes: T): T & { updatedAt: string }
 }
 
 /** Senkronlanan ve yedeklenen veri tabloları. */
-export const TABLES = ['animals', 'weights', 'health', 'breedings', 'stock', 'stockMoves', 'transactions', 'pastures', 'grazings', 'groups'] as const
+export const TABLES = ['animals', 'weights', 'health', 'breedings', 'stock', 'stockMoves', 'transactions', 'pastures', 'grazings', 'groups', 'milk', 'heats'] as const
 export type TableName = (typeof TABLES)[number]
 
 /** Kayıtları siler ve senkron için iz bırakır. Uygulamada silme her zaman bu yolla yapılmalı. */

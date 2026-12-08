@@ -9,11 +9,13 @@ import { db, idsWhere, remove, stamp, touched } from '../lib/db'
 import { activeWithdrawal, ageText, formatDate, todayISO, withdrawalEnd } from '../lib/logic'
 import type { Transaction, WeightRecord } from '../lib/types'
 import { STATUS_LABEL } from './Animals'
+import { HeatForm } from './Performance'
+import { lambGrowth } from '../lib/performance'
 
 export default function AnimalDetail() {
   const { id = '' } = useParams()
   const nav = useNavigate()
-  const [sheet, setSheet] = useState<'health' | 'weight' | 'breeding' | 'exit' | null>(null)
+  const [sheet, setSheet] = useState<'health' | 'weight' | 'breeding' | 'exit' | 'heat' | null>(null)
   const animal = useLiveQuery(() => db.animals.get(id), [id])
   const health = useLiveQuery(() => db.health.where('animalId').equals(id).reverse().sortBy('date'), [id]) ?? []
   const weights = useLiveQuery(() => db.weights.where('animalId').equals(id).sortBy('date'), [id]) ?? []
@@ -27,6 +29,7 @@ export default function AnimalDetail() {
 
   const w = activeWithdrawal(health)
   const lastWeight = weights.at(-1)
+  const growth = lambGrowth(animal, weights)
 
   async function removeAnimal() {
     if (!confirm(`${animal!.tag} ve tüm kayıtları (sağlık, ağırlık, üreme) silinsin mi? Satış/ölüm için "Durum" alanını kullanmanız önerilir.`)) return
@@ -61,6 +64,7 @@ export default function AnimalDetail() {
           <dt>Doğum ağırlığı</dt><dd>{animal.birthWeight ? `${animal.birthWeight} kg` : '-'}</dd>
           {animal.exitDate && <><dt>Çıkış</dt><dd>{formatDate(animal.exitDate)}{animal.exitReason ? ` · ${animal.exitReason}` : ''}</dd></>}
           <dt>Son ağırlık</dt><dd>{lastWeight ? `${lastWeight.kg} kg (${formatDate(lastWeight.date)})` : '-'}</dd>
+          {growth && <><dt>Günlük artış</dt><dd>{Math.round(growth.adg)} g/gün{growth.adjusted90 ? ` · 90 gün düz. ${growth.adjusted90.toFixed(1)} kg` : ''}</dd></>}
         </dl>
         {animal.notes && <p className="notes">{animal.notes}</p>}
       </section>
@@ -115,7 +119,7 @@ export default function AnimalDetail() {
 
       {animal.sex === 'disi' && (
         <section className="card">
-          <div className="row-top"><h2>Üreme</h2><button type="button" className="btn small" onClick={() => setSheet('breeding')}>+ Aşım</button></div>
+          <div className="row-top"><h2>Üreme</h2><div className="chips"><button type="button" className="btn ghost small" onClick={() => setSheet('heat')}>Kızgınlık</button><button type="button" className="btn small" onClick={() => setSheet('breeding')}>+ Aşım</button></div></div>
           {breedings.length === 0 ? <Empty>Üreme kaydı yok.</Empty> : (
             <ul className="list">{breedings.map((b) => <BreedingRow key={b.id} b={b} showEwe={false} />)}</ul>
           )}
@@ -147,6 +151,7 @@ export default function AnimalDetail() {
       {sheet === 'breeding' && <BreedingForm eweId={id} onClose={() => setSheet(null)} />}
       {sheet === 'weight' && <WeightForm animalId={id} onClose={() => setSheet(null)} />}
       {sheet === 'exit' && <ExitForm animalId={id} onClose={() => setSheet(null)} />}
+      {sheet === 'heat' && <HeatForm eweId={id} onClose={() => setSheet(null)} />}
     </div>
   )
 }

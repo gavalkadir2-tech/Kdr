@@ -1,6 +1,8 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { db, stamp, touched } from '../lib/db'
 import { expectedLambingDate, formatDate, todayISO } from '../lib/logic'
+import { relationship } from '../lib/performance'
 import type { Animal, Breeding, PregnancyResult, Sex } from '../lib/types'
 import { AnimalSelect, Field, numOrUndef, Sheet, strOrUndef } from './ui'
 
@@ -10,9 +12,11 @@ export function BreedingForm({ eweId, onClose }: { eweId?: string; onClose: () =
   const [date, setDate] = useState(todayISO())
   const [method, setMethod] = useState<'dogal' | 'suni'>('dogal')
   const [notes, setNotes] = useState('')
+  const kin = useLiveQuery(async () => (ewe && ram ? relationship(await db.animals.toArray(), ewe, ram) : undefined), [ewe, ram])
 
   async function save(e: FormEvent) {
     e.preventDefault()
+    if (kin && !confirm(`Akrabalı yetiştirme uyarısı: ${kin}. Yine de kaydedilsin mi?`)) return
     await db.breedings.add(stamp<Breeding>({
       eweId: ewe, ramId: strOrUndef(ram), date, method, pregnancyResult: 'beklemede', notes: strOrUndef(notes),
     }))
@@ -24,6 +28,7 @@ export function BreedingForm({ eweId, onClose }: { eweId?: string; onClose: () =
       <form className="stack" onSubmit={save}>
         {!eweId && <Field label="Koyun *"><AnimalSelect sex="disi" value={ewe} onChange={setEwe} required /></Field>}
         <Field label="Koç"><AnimalSelect sex="erkek" value={ram} onChange={setRam} placeholder="Bilinmiyor / dışarıdan" /></Field>
+        {kin && <p className="alert">⚠️ Akrabalı yetiştirme: {kin}. Bu eşleştirme kuzularda zayıflık ve kusur riskini artırır.</p>}
         <div className="grid2">
           <Field label="Tarih"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
           <Field label="Yöntem">

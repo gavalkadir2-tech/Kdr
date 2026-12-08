@@ -60,6 +60,7 @@ describe('senkron', () => {
     const b = stamp<Animal>({ tag: 'A2', sex: 'erkek', status: 'aktif' })
     await db.animals.bulkAdd([a, b])
     await sync.syncNow()
+    expect(sync.getStatus().error).toBeUndefined()
     expect(server.records.size).toBe(2)
     await new Promise((r) => setTimeout(r, 5))
     await remove('animals', b.id)
