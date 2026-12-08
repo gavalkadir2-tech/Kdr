@@ -12,6 +12,7 @@ import Finance from './pages/Finance'
 import Health from './pages/Health'
 import More from './pages/More'
 import Pastures from './pages/Pastures'
+import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import Stock from './pages/Stock'
 
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/finans" element={<Finance />} />
           <Route path="/daha" element={<More />} />
           <Route path="/mera" element={<Pastures />} />
+          <Route path="/raporlar" element={<Reports />} />
           <Route path="*" element={<p className="empty">Sayfa bulunamadı.</p>} />
         </Routes>
       </main>

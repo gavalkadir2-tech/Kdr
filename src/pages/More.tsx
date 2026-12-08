@@ -4,6 +4,7 @@ const ITEMS = [
   { to: '/stok', icon: '🌾', label: 'Yem ve stok' },
   { to: '/finans', icon: '💰', label: 'Finans' },
   { to: '/mera', icon: '🌿', label: 'Mera ve otlaklar' },
+  { to: '/raporlar', icon: '📄', label: 'Raporlar (Excel / PDF)' },
   { to: '/ayarlar', icon: '⚙️', label: 'Ayarlar, yedek ve eşitleme' },
 ]
 

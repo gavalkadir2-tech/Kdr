@@ -125,3 +125,18 @@ fieldset.lamb { border: 1px solid var(--line); border-radius: 8px; padding: .6re
 details { border: 1px solid var(--line); border-radius: 8px; padding: .5rem .7rem; }
 details[open] { display: flex; flex-direction: column; gap: .6rem; }
 summary { cursor: pointer; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+th, td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left; white-space: nowrap; }
+th { background: var(--bg); position: sticky; top: 0; }
+td.num { text-align: right; }
+.print-only { display: none; }
+@media print {
+  .topbar, .bottomnav, .no-print { display: none !important; }
+  .print-only { display: block; margin-bottom: .5rem; }
+  body, :root { background: #fff; }
+  .content { padding: 0; max-width: none; }
+  .card { border: 0; padding: 0; }
+  .table-wrap { overflow: visible; }
+  th, td { white-space: normal; font-size: 9pt; }
+}
