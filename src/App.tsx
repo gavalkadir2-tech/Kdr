@@ -13,6 +13,7 @@ import Health from './pages/Health'
 import More from './pages/More'
 import Pastures from './pages/Pastures'
 import Reports from './pages/Reports'
+import Weighing from './pages/Weighing'
 import Settings from './pages/Settings'
 import Stock from './pages/Stock'
 
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="/daha" element={<More />} />
           <Route path="/mera" element={<Pastures />} />
           <Route path="/raporlar" element={<Reports />} />
+          <Route path="/tartim" element={<Weighing />} />
           <Route path="*" element={<p className="empty">Sayfa bulunamadı.</p>} />
         </Routes>
       </main>

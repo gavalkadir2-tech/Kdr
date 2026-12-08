@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
+import { QuickFind } from '../components/QuickFind'
 import { Badge, Empty } from '../components/ui'
 import { db } from '../lib/db'
 import { useReminders } from '../lib/hooks'
@@ -36,6 +37,7 @@ export default function Dashboard() {
 
   return (
     <div className="stack">
+      <QuickFind />
       <section className="tiles">
         <Link to="/hayvanlar" className="tile"><b>{stats?.total ?? '…'}</b><span>Aktif hayvan</span></Link>
         <div className="tile"><b>{stats ? `${stats.ewes} / ${stats.rams}` : '…'}</b><span>Dişi / Erkek</span></div>

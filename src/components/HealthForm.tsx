@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { db, moveStock, stamp } from '../lib/db'
 import { addDays, todayISO } from '../lib/logic'
 import type { HealthEvent, HealthType } from '../lib/types'
+import { VoiceButton } from './scan'
 import { animalLabel, Field, numOrUndef, Sheet, strOrUndef } from './ui'
 
 export const HEALTH_LABEL: Record<HealthType, string> = { asi: 'Aşı', ilac: 'İlaç', veteriner: 'Veteriner ziyareti', tedavi: 'Tedavi' }
@@ -128,6 +129,7 @@ export function HealthForm({ animalId, onClose }: { animalId?: string; onClose: 
           </div>
         )}
         <Field label="Notlar"><textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+        <VoiceButton onText={(t) => setNotes((n) => (n ? n + ' ' : '') + t)} />
         {error && <p className="danger">{error}</p>}
         <div className="actions">
           <button type="button" className="btn ghost" onClick={onClose}>Vazgeç</button>

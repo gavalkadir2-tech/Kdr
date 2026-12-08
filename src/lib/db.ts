@@ -40,6 +40,7 @@ export class SuruDB extends Dexie {
       pastures: 'id, name, updatedAt',
       grazings: 'id, pastureId, groupId, startDate, updatedAt',
       groups: 'id, name, updatedAt',
+      weights: 'id, animalId, date, createdAt, updatedAt',
       animals: 'id, &tag, sex, status, motherId, fatherId, groupId, updatedAt',
     })
   }

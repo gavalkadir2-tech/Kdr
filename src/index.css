@@ -140,3 +140,10 @@ td.num { text-align: right; }
   .table-wrap { overflow: visible; }
   th, td { white-space: normal; font-size: 9pt; }
 }
+.quickfind { display: flex; flex-direction: column; gap: .4rem; }
+.hits { padding: 0 1rem; }
+.scanner { width: 100%; border-radius: 8px; background: #000; max-height: 60dvh; }
+.btn.rec { background: var(--danger); border-color: var(--danger); }
+.big { font-size: 1.3rem; }
+.big-input { font-size: 1.6rem !important; max-width: 9rem; }
+.w-auto { width: auto; }

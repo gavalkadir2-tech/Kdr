@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { VoiceButton } from '../components/scan'
 import { AnimalSelect, Field, numOrUndef, strOrUndef } from '../components/ui'
 import { db, stamp, touched } from '../lib/db'
 import { todayISO } from '../lib/logic'
@@ -115,6 +116,7 @@ function AnimalFormInner({ id, existing }: { id?: string; existing?: Animal }) {
         </details>
       )}
       <Field label="Notlar"><textarea rows={3} value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Field>
+      <VoiceButton onText={(t) => setF((s) => ({ ...s, notes: (s.notes ? s.notes + ' ' : '') + t }))} />
       {error && <p className="danger">{error}</p>}
       <div className="actions">
         <button type="button" className="btn ghost" onClick={() => nav(-1)}>Vazgeç</button>

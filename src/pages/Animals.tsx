@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ScanButton } from '../components/scan'
 import { Badge, Empty, SEX_LABEL } from '../components/ui'
 import { db } from '../lib/db'
+import { findByTag } from '../lib/find'
 import { ageText } from '../lib/logic'
 import type { AnimalStatus, Sex } from '../lib/types'
 
@@ -14,17 +16,19 @@ export default function Animals() {
   const [status, setStatus] = useState<AnimalStatus | 'hepsi'>('aktif')
   const animals = useLiveQuery(() => db.animals.orderBy('tag').toArray()) ?? []
   const needle = q.trim().toLocaleLowerCase('tr')
+  const tagHits = needle ? new Set(findByTag(animals, q).map((a) => a.id)) : undefined
   const list = animals.filter(
     (a) =>
       (status === 'hepsi' || a.status === status) &&
       (!sex || a.sex === sex) &&
-      (!needle || [a.tag, a.name, a.breed].some((v) => v?.toLocaleLowerCase('tr').includes(needle))),
+      (!needle || tagHits!.has(a.id) || [a.name, a.breed].some((v) => v?.toLocaleLowerCase('tr').includes(needle))),
   )
 
   return (
     <div className="stack">
       <div className="toolbar">
         <input type="search" placeholder="Küpe no, ad veya cins ara" value={q} onChange={(e) => setQ(e.target.value)} />
+        <ScanButton onResult={setQ} />
         <Link className="btn" to="/hayvanlar/yeni">+ Ekle</Link>
       </div>
       <div className="chips">
