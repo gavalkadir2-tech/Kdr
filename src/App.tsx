@@ -2,12 +2,20 @@ import { useEffect } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { useReminders } from './lib/hooks'
 import { notifyDue } from './lib/notify'
+import { useSyncStatus } from './lib/useSync'
 import AnimalDetail from './pages/AnimalDetail'
 import AnimalForm from './pages/AnimalForm'
 import Animals from './pages/Animals'
 import Breeding from './pages/Breeding'
 import Dashboard from './pages/Dashboard'
+import Finance from './pages/Finance'
+import Groups from './pages/Groups'
 import Health from './pages/Health'
+import More from './pages/More'
+import Pastures from './pages/Pastures'
+import Performance from './pages/Performance'
+import Reports from './pages/Reports'
+import Weighing from './pages/Weighing'
 import Settings from './pages/Settings'
 import Stock from './pages/Stock'
 
@@ -16,11 +24,12 @@ const NAV = [
   { to: '/hayvanlar', label: 'Sürü', icon: '🐑' },
   { to: '/saglik', label: 'Sağlık', icon: '💉' },
   { to: '/ureme', label: 'Üreme', icon: '🍼' },
-  { to: '/stok', label: 'Stok', icon: '🌾' },
+  { to: '/daha', label: 'Daha', icon: '☰' },
 ]
 
 export default function App() {
   const reminders = useReminders()
+  const sync = useSyncStatus()
   useEffect(() => {
     if (reminders) void notifyDue(reminders)
   }, [reminders])
@@ -29,7 +38,14 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <NavLink to="/" className="brand">Sürü</NavLink>
-        <NavLink to="/ayarlar" className="icon-btn" aria-label="Ayarlar">⚙️</NavLink>
+        <div className="chips">
+          {sync.state !== 'kapali' && (
+            <NavLink to="/ayarlar" className="sync-pill" title={sync.error}>
+              {{ cevrimdisi: '⚪ Çevrimdışı', esitleniyor: '🔄 Eşitleniyor', tamam: '☁️ Güncel', hata: '⚠️ Eşitlenemedi' }[sync.state]}
+            </NavLink>
+          )}
+          <NavLink to="/ayarlar" className="icon-btn" aria-label="Ayarlar">⚙️</NavLink>
+        </div>
       </header>
       <main className="content">
         <Routes>
@@ -42,6 +58,13 @@ export default function App() {
           <Route path="/ureme" element={<Breeding />} />
           <Route path="/stok" element={<Stock />} />
           <Route path="/ayarlar" element={<Settings />} />
+          <Route path="/finans" element={<Finance />} />
+          <Route path="/daha" element={<More />} />
+          <Route path="/mera" element={<Pastures />} />
+          <Route path="/raporlar" element={<Reports />} />
+          <Route path="/tartim" element={<Weighing />} />
+          <Route path="/verim" element={<Performance />} />
+          <Route path="/gruplar" element={<Groups />} />
           <Route path="*" element={<p className="empty">Sayfa bulunamadı.</p>} />
         </Routes>
       </main>

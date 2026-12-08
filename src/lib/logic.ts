@@ -1,4 +1,4 @@
-import type { Animal, Breeding, HealthEvent, StockItem } from './types'
+import type { Animal, Breeding, Grazing, HealthEvent, HeatRecord, Pasture, StockItem } from './types'
 
 /** Koyunlarda ortalama gebelik süresi (gün). Irka göre 144-152 arasında değişir. */
 export const GESTATION_DAYS = 147
@@ -82,7 +82,7 @@ export function activeWithdrawal(events: HealthEvent[], today: string = todayISO
   return { milkUntil: milk, meatUntil: meat }
 }
 
-export type ReminderKind = 'asi' | 'bekleme' | 'gebelik' | 'kuzulama' | 'stok'
+export type ReminderKind = 'asi' | 'bekleme' | 'gebelik' | 'kuzulama' | 'stok' | 'mera' | 'kizginlik'
 
 export interface Reminder {
   key: string // tekil anahtar (bildirim tekrarını önlemek için)
@@ -99,6 +99,9 @@ export interface ReminderInput {
   health: HealthEvent[]
   breedings: Breeding[]
   stock: StockItem[]
+  pastures?: Pasture[]
+  grazings?: Grazing[]
+  heats?: HeatRecord[]
   today?: string
   windowDays?: number
 }
@@ -196,7 +199,63 @@ export function computeReminders(input: ReminderInput): Reminder[] {
     }
   }
 
+  // Mera: planlanan otlatma süresi dolan parseller.
+  const pastureName = new Map((input.pastures ?? []).map((p) => [p.id, p.name]))
+  for (const g of input.grazings ?? []) {
+    if (g.endDate || !g.plannedDays || !pastureName.has(g.pastureId)) continue
+    const due = addDays(g.startDate, g.plannedDays)
+    if (due <= until) {
+      out.push({
+        key: `mera:${g.id}`,
+        kind: 'mera',
+        date: due,
+        title: `${pastureName.get(g.pastureId)}: otlatma süresi doluyor, sürüyü taşıyın`,
+        overdue: due < today,
+      })
+    }
+  }
+
+  // Kızgınlık: son görülen kızgınlıktan 17 gün sonrası (arada aşım yoksa).
+  const lastHeat = new Map<string, string>()
+  for (const h of input.heats ?? []) if (!lastHeat.has(h.eweId) || h.date > lastHeat.get(h.eweId)!) lastHeat.set(h.eweId, h.date)
+  for (const [eweId, last] of lastHeat) {
+    if (!active.has(eweId)) continue
+    if (input.breedings.some((b) => b.eweId === eweId && b.date >= last && b.pregnancyResult !== 'bos')) continue
+    let next = addDays(last, HEAT_CYCLE_DAYS)
+    while (next < today) next = addDays(next, HEAT_CYCLE_DAYS)
+    if (next <= until) {
+      out.push({ key: `kizginlik:${eweId}:${next}`, kind: 'kizginlik', date: next, title: `${label(eweId)}: beklenen kızgınlık`, animalId: eweId, overdue: false })
+    }
+  }
+
   return out.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Koyunlarda kızgınlık döngüsü ~17 gün. */
+export const HEAT_CYCLE_DAYS = 17
+
+export type PastureState =
+  | { kind: 'otlatiliyor'; grazing: Grazing; days: number; plannedLeft?: number }
+  | { kind: 'dinleniyor'; days: number; left: number }
+  | { kind: 'hazir'; days?: number }
+
+/** Otlağın bugünkü durumu: otlatılıyor mu, dinleniyor mu, hazır mı. */
+export function pastureState(p: Pasture, grazings: Grazing[], today: string = todayISO()): PastureState {
+  const mine = grazings.filter((g) => g.pastureId === p.id)
+  const active = mine.find((g) => !g.endDate && g.startDate <= today)
+  if (active) {
+    const days = daysBetween(active.startDate, today)
+    return { kind: 'otlatiliyor', grazing: active, days, plannedLeft: active.plannedDays ? active.plannedDays - days : undefined }
+  }
+  const lastEnd = mine.map((g) => g.endDate).filter((d): d is string => !!d).sort().at(-1)
+  if (!lastEnd) return { kind: 'hazir' }
+  const days = daysBetween(lastEnd, today)
+  return days >= p.restDays ? { kind: 'hazir', days } : { kind: 'dinleniyor', days, left: p.restDays - days }
+}
+
+/** Otlatma gün sayısı (bitmemişse bugüne kadar). */
+export function grazingDays(g: Grazing, today: string = todayISO()): number {
+  return daysBetween(g.startDate, g.endDate ?? today)
 }
 
 export interface FeedCost {

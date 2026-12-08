@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   activeWithdrawal, addDays, ageText, computeReminders, dailyFeedCost, daysOfStock,
-  expectedLambingDate, withdrawalEnd,
+  expectedLambingDate, pastureState, withdrawalEnd,
 } from './logic'
-import type { Animal, Breeding, HealthEvent, StockItem } from './types'
+import type { Animal, Breeding, Grazing, HealthEvent, Pasture, StockItem } from './types'
 
 const base = { createdAt: '', updatedAt: '' }
 const ewe: Animal = { ...base, id: 'a1', tag: 'TR001', sex: 'disi', status: 'aktif' }
@@ -86,5 +86,21 @@ describe('yem maliyeti ve stok', () => {
   it('stokun kaç gün yeteceğini hesaplar', () => {
     expect(daysOfStock(stock[0])).toBe(20)
     expect(daysOfStock({ ...stock[0], dailyUsage: undefined })).toBeUndefined()
+  })
+})
+
+describe('mera', () => {
+  const p: Pasture = { ...base, id: 'p1', name: 'Kuzey yamaç', restDays: 30 }
+  const g = (start: string, end?: string, planned?: number): Grazing => ({ ...base, id: start, pastureId: 'p1', startDate: start, endDate: end, plannedDays: planned })
+  it('otlatılan, dinlenen ve hazır durumlarını ayırır', () => {
+    expect(pastureState(p, [], '2026-12-08')).toEqual({ kind: 'hazir' })
+    expect(pastureState(p, [g('2026-12-01', undefined, 10)], '2026-12-08')).toMatchObject({ kind: 'otlatiliyor', days: 7, plannedLeft: 3 })
+    expect(pastureState(p, [g('2026-10-01', '2026-11-28')], '2026-12-08')).toEqual({ kind: 'dinleniyor', days: 10, left: 20 })
+    expect(pastureState(p, [g('2026-09-01', '2026-10-01')], '2026-12-08')).toMatchObject({ kind: 'hazir', days: 68 })
+  })
+  it('planlanan süresi dolan otlatma için hatırlatır', () => {
+    const r = computeReminders({ animals: [], health: [], breedings: [], stock: [], pastures: [p], grazings: [g('2026-12-01', undefined, 10)], today: '2026-12-08' })
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ kind: 'mera', date: '2026-12-11' })
   })
 })

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
+import { QuickFind } from '../components/QuickFind'
 import { Badge, Empty } from '../components/ui'
 import { db } from '../lib/db'
 import { useReminders } from '../lib/hooks'
@@ -11,8 +12,10 @@ export const KIND_LABEL: Record<ReminderKind, string> = {
   gebelik: 'Gebelik',
   kuzulama: 'Kuzulama',
   stok: 'Stok',
+  mera: 'Mera',
+  kizginlik: 'Kızgınlık',
 }
-const KIND_TONE = { asi: 'blue', bekleme: 'amber', gebelik: 'green', kuzulama: 'green', stok: 'red' } as const
+const KIND_TONE = { asi: 'blue', bekleme: 'amber', gebelik: 'green', kuzulama: 'green', stok: 'red', mera: 'amber', kizginlik: 'green' } as const
 
 export default function Dashboard() {
   const reminders = useReminders()
@@ -35,6 +38,7 @@ export default function Dashboard() {
 
   return (
     <div className="stack">
+      <QuickFind />
       <section className="tiles">
         <Link to="/hayvanlar" className="tile"><b>{stats?.total ?? '…'}</b><span>Aktif hayvan</span></Link>
         <div className="tile"><b>{stats ? `${stats.ewes} / ${stats.rams}` : '…'}</b><span>Dişi / Erkek</span></div>
@@ -71,8 +75,7 @@ export default function Dashboard() {
               )
               return (
                 <li key={r.key}>
-                  {r.animalId ? <Link className="row" to={`/hayvanlar/${r.animalId}`}>{body}</Link>
-                    : <Link className="row" to="/stok">{body}</Link>}
+                  <Link className="row" to={r.animalId ? `/hayvanlar/${r.animalId}` : r.kind === 'mera' ? '/mera' : '/stok'}>{body}</Link>
                 </li>
               )
             })}

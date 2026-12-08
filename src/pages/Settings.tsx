@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CloudSync } from '../components/CloudSync'
 import { exportAll, importAll } from '../lib/db'
 import { todayISO } from '../lib/logic'
 import { notificationsSupported, requestNotificationPermission } from '../lib/notify'
@@ -32,13 +33,18 @@ export default function Settings() {
   return (
     <div className="stack">
       <section className="card stack">
+        <h2>Bulut yedek ve eşitleme</h2>
+        <CloudSync />
+      </section>
+
+      <section className="card stack">
         <h2>Bildirimler</h2>
         <p>Uygulama açıldığında bugünkü ve gecikmiş işler (aşı tekrarı, gebelik kontrolü, kuzulama, bekleme süresi, düşük stok) bildirim olarak gösterilir.</p>
         {perm === 'unsupported' ? <p className="muted">Bu tarayıcı bildirimleri desteklemiyor.</p>
           : perm === 'granted' ? <p>✅ Bildirimler açık.</p>
           : perm === 'denied' ? <p className="danger">Bildirimler tarayıcı ayarlarından engellenmiş.</p>
           : <button type="button" className="btn" onClick={async () => setPerm(await requestNotificationPermission())}>Bildirimlere izin ver</button>}
-        <p className="hint">Uygulama kapalıyken bildirim ve SMS, bulut senkronizasyonu ile birlikte gelecek.</p>
+        <p className="hint">Uygulama kapalıyken de bildirim almak için yukarıda bulut eşitlemeye bağlanıp "Sabah bildirimini aç"ı kullanın.</p>
       </section>
 
       <section className="card stack">

@@ -3,21 +3,33 @@
 Mobil öncelikli, telefona kurulabilen (PWA) ve **internet olmadan çalışan** koyun sürü yönetimi uygulaması.
 Tüm veriler cihazda (IndexedDB) saklanır. Bulut senkronizasyonu (Supabase) sonraki aşamada eklenecek.
 
-## MVP kapsamı
+## Özellikler
 
-- **Sürü kaydı (hayvan kartları):** küpe/kulak no, ad, cins, doğum tarihi ve yaş, cinsiyet, ana-baba, doğum ağırlığı,
-  tartım geçmişi ve kilo değişimi, sağlık geçmişi, yavrular, durum (aktif / satıldı / öldü).
-- **Aşı ve sağlık:** aşı, ilaç, tedavi ve veteriner ziyaretleri; toplu aşı (birden çok hayvana tek seferde);
-  süt ve et **yasal bekleme süresi** bitiş tarihleri; tekrar/rapel hatırlatmaları; ilacı stoktan otomatik düşme.
-- **Üreme:** aşım / suni tohumlama, gebelik kontrolü (aşımdan 40 gün sonra hatırlatma), tahmini kuzulama (147 gün),
-  kuzulama kaydı (kuzular ana-baba bağlantısıyla otomatik hayvan kartı olur), yıllık **kuzulama takvimi**.
-- **Yem ve stok:** yem, saman, ilaç ve malzeme; giriş/çıkış hareketleri; düşük stok uyarısı; stokun kaç gün yeteceği;
-  sürünün ve koyun başına **günlük yem maliyeti**.
-- **Hatırlatmalar:** panoda önümüzdeki 14 günün işleri; uygulama açıldığında tarayıcı bildirimi.
-- **Yedekleme:** Ayarlar'dan JSON yedek alma ve geri yükleme.
+- **Sürü kaydı:** küpe/kulak no, ad, cins, yaş, cinsiyet, ana-baba, doğum ağırlığı, tartımlar, sağlık geçmişi, yavrular, grup, durum.
+- **Aşı ve sağlık:** aşı, ilaç, tedavi, veteriner; toplu aşı (gruba da); süt/et **yasal bekleme süresi** bitişleri; tekrar hatırlatmaları; ilacı stoktan düşme.
+- **Üreme:** aşım/tohumlama, gebelik kontrolü (40. gün), tahmini kuzulama (147 gün), kuzulama kaydı, yıllık **kuzulama takvimi**, **akrabalı yetiştirme uyarısı**, kızgınlık takibi (17 gün).
+- **Yem ve stok:** giriş/çıkış, alım tutarı, düşük stok uyarısı, kaç gün yeteceği, sürü ve koyun başı **günlük yem maliyeti**.
+- **Mera:** otlaklar, sürüyü taşıma, otlatılan/dinlenen/hazır durumu, dinlenme süresi, süresi dolan otlatma uyarısı.
+- **Finans:** gelir-gider, hayvan alış/satış, kategori ve aylık özet, **koyun başı maliyet ve kâr**.
+- **Raporlar:** envanter, hayvan hareketleri (TÜRKVET girişi için), ilaç kayıt defteri, kuzulama, gelir-gider, stok; **Excel** ve **yazdır/PDF**.
+- **Sahada hız:** küpe no ya da son haneleriyle bulma, kamerayla barkod/QR okutma, RFID okuyucu uyumu, **toplu tartım**, sesle not.
+- **Verim:** gebelik oranı, doğum başı kuzu, ikiz oranı, kuzu yaşama oranı, kuzu günlük artışı ve 90 gün düzeltilmiş ağırlık, koyun sıralaması, süt verimi.
+- **Gruplar:** gebeler, sağmallar, toklular vb.; gruba toplu aşı, mera otlatması.
+- **Bulut ve paylaşım:** e-posta ile giriş, çiftlik oluşturma, davet koduyla çobanın telefonunu bağlama, otomatik eşitleme (internet gelince).
+- **Bildirim:** uygulama açıkken anlık; buluta bağlıyken her sabah 07:00'de telefona push bildirimi (uygulama kapalı olsa da).
 
-İkinci aşama: bulut senkronizasyonu ve çoklu kullanıcı, SMS/push bildirim (uygulama kapalıyken), finans, mera rotasyonu,
-PDF/Excel raporlar ve resmi bildirim formatları.
+## Bulut (Supabase)
+
+- Proje: `suru` (eu-central-1). Şema `supabase/migrations/` altında.
+- Tüm uygulama tabloları tek bir `records` tablosunda (tbl + id + jsonb) eşitlenir; erişim RLS ile çiftlik üyeleriyle sınırlı.
+- `supabase/functions/reminders`: sabah bildirimi gönderen edge fonksiyonu, `pg_cron` ile 04:00 UTC'de çalışır.
+  Ortak hesaplama dosyaları `npm run copy-shared` ile `src/lib`'den kopyalanır.
+- Yayın adresi belli olunca Supabase panelinde **Authentication → URL Configuration → Site URL** bu adrese ayarlanmalı (e-posta onay bağlantısı oraya döner).
+
+## Yayın
+
+`main`'e her birleştirmede `.github/workflows/pages.yml` uygulamayı GitHub Pages'e yayınlar.
+Bir kerelik: repo **Settings → Pages → Source: GitHub Actions** seçilmeli.
 
 ## Geliştirme
 

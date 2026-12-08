@@ -1,0 +1,16 @@
+// Service worker eki: sunucudan gelen günlük hatırlatma bildirimlerini gösterir.
+self.addEventListener('push', (event) => {
+  let d = {}
+  try { d = event.data ? event.data.json() : {} } catch { d = { title: 'Sürü', body: event.data && event.data.text() } }
+  event.waitUntil(self.registration.showNotification(d.title || 'Sürü', {
+    body: d.body || '', icon: 'pwa-192.png', badge: 'pwa-192.png', tag: 'suru-gunluk', data: { url: d.url || './' },
+  }))
+})
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL(event.notification.data?.url || './', self.registration.scope).href
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) if ('focus' in c) { c.navigate(url); return c.focus() }
+    return self.clients.openWindow(url)
+  }))
+})
