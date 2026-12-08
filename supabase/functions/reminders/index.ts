@@ -4,7 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 import { computeReminders, todayISO } from './logic.ts'
-import type { Animal, Breeding, HealthEvent, StockItem } from './types.ts'
+import type { Animal, Breeding, Grazing, HealthEvent, HeatRecord, Pasture, StockItem } from './types.ts'
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, x-cron-secret, authorization, apikey' }
@@ -44,7 +44,7 @@ async function runDaily(): Promise<Record<string, number>> {
     const rows: { tbl: string; data: unknown }[] = []
     for (let from = 0; ; from += 1000) {
       const { data, error } = await admin.from('records').select('tbl, data')
-        .eq('farm_id', farmId).eq('deleted', false).in('tbl', ['animals', 'health', 'breedings', 'stock'])
+        .eq('farm_id', farmId).eq('deleted', false).in('tbl', ['animals', 'health', 'breedings', 'stock', 'pastures', 'grazings', 'heats'])
         .range(from, from + 999)
       if (error) throw error
       rows.push(...(data ?? []))
@@ -53,7 +53,8 @@ async function runDaily(): Promise<Record<string, number>> {
     const pick = <T>(t: string) => rows.filter((r) => r.tbl === t).map((r) => r.data as T)
     const due = computeReminders({
       animals: pick<Animal>('animals'), health: pick<HealthEvent>('health'),
-      breedings: pick<Breeding>('breedings'), stock: pick<StockItem>('stock'), today, windowDays: 0,
+      breedings: pick<Breeding>('breedings'), stock: pick<StockItem>('stock'),
+      pastures: pick<Pasture>('pastures'), grazings: pick<Grazing>('grazings'), heats: pick<HeatRecord>('heats'), today, windowDays: 0,
     }).filter((r) => r.date <= today)
     if (!due.length) continue
     const payload = JSON.stringify({

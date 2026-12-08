@@ -118,3 +118,17 @@ export interface Group extends Base {
   color?: string
   notes?: string
 }
+
+export interface MilkRecord extends Base {
+  date: string
+  liters: number
+  animalId?: string // boşsa sürü/grup toplamı
+  groupId?: string
+  session?: 'sabah' | 'aksam' | 'gun'
+}
+
+export interface HeatRecord extends Base {
+  eweId: string
+  date: string
+  notes?: string
+}

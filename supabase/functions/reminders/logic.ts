@@ -1,5 +1,5 @@
 // OTOMATİK KOPYA: src/lib altından scripts/copy-shared.mjs ile üretilir, elle düzenlemeyin.
-import type { Animal, Breeding, Grazing, HealthEvent, Pasture, StockItem } from './types.ts'
+import type { Animal, Breeding, Grazing, HealthEvent, HeatRecord, Pasture, StockItem } from './types.ts'
 
 /** Koyunlarda ortalama gebelik süresi (gün). Irka göre 144-152 arasında değişir. */
 export const GESTATION_DAYS = 147
@@ -83,7 +83,7 @@ export function activeWithdrawal(events: HealthEvent[], today: string = todayISO
   return { milkUntil: milk, meatUntil: meat }
 }
 
-export type ReminderKind = 'asi' | 'bekleme' | 'gebelik' | 'kuzulama' | 'stok' | 'mera'
+export type ReminderKind = 'asi' | 'bekleme' | 'gebelik' | 'kuzulama' | 'stok' | 'mera' | 'kizginlik'
 
 export interface Reminder {
   key: string // tekil anahtar (bildirim tekrarını önlemek için)
@@ -102,6 +102,7 @@ export interface ReminderInput {
   stock: StockItem[]
   pastures?: Pasture[]
   grazings?: Grazing[]
+  heats?: HeatRecord[]
   today?: string
   windowDays?: number
 }
@@ -215,8 +216,24 @@ export function computeReminders(input: ReminderInput): Reminder[] {
     }
   }
 
+  // Kızgınlık: son görülen kızgınlıktan 17 gün sonrası (arada aşım yoksa).
+  const lastHeat = new Map<string, string>()
+  for (const h of input.heats ?? []) if (!lastHeat.has(h.eweId) || h.date > lastHeat.get(h.eweId)!) lastHeat.set(h.eweId, h.date)
+  for (const [eweId, last] of lastHeat) {
+    if (!active.has(eweId)) continue
+    if (input.breedings.some((b) => b.eweId === eweId && b.date >= last && b.pregnancyResult !== 'bos')) continue
+    let next = addDays(last, HEAT_CYCLE_DAYS)
+    while (next < today) next = addDays(next, HEAT_CYCLE_DAYS)
+    if (next <= until) {
+      out.push({ key: `kizginlik:${eweId}:${next}`, kind: 'kizginlik', date: next, title: `${label(eweId)}: beklenen kızgınlık`, animalId: eweId, overdue: false })
+    }
+  }
+
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }
+
+/** Koyunlarda kızgınlık döngüsü ~17 gün. */
+export const HEAT_CYCLE_DAYS = 17
 
 export type PastureState =
   | { kind: 'otlatiliyor'; grazing: Grazing; days: number; plannedLeft?: number }
