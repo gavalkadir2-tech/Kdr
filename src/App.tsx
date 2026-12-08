@@ -1,0 +1,58 @@
+import { useEffect } from 'react'
+import { NavLink, Route, Routes } from 'react-router-dom'
+import { useReminders } from './lib/hooks'
+import { notifyDue } from './lib/notify'
+import AnimalDetail from './pages/AnimalDetail'
+import AnimalForm from './pages/AnimalForm'
+import Animals from './pages/Animals'
+import Breeding from './pages/Breeding'
+import Dashboard from './pages/Dashboard'
+import Health from './pages/Health'
+import Settings from './pages/Settings'
+import Stock from './pages/Stock'
+
+const NAV = [
+  { to: '/', label: 'Pano', icon: '🏠' },
+  { to: '/hayvanlar', label: 'Sürü', icon: '🐑' },
+  { to: '/saglik', label: 'Sağlık', icon: '💉' },
+  { to: '/ureme', label: 'Üreme', icon: '🍼' },
+  { to: '/stok', label: 'Stok', icon: '🌾' },
+]
+
+export default function App() {
+  const reminders = useReminders()
+  useEffect(() => {
+    if (reminders) void notifyDue(reminders)
+  }, [reminders])
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <NavLink to="/" className="brand">Sürü</NavLink>
+        <NavLink to="/ayarlar" className="icon-btn" aria-label="Ayarlar">⚙️</NavLink>
+      </header>
+      <main className="content">
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/hayvanlar" element={<Animals />} />
+          <Route path="/hayvanlar/yeni" element={<AnimalForm />} />
+          <Route path="/hayvanlar/:id" element={<AnimalDetail />} />
+          <Route path="/hayvanlar/:id/duzenle" element={<AnimalForm />} />
+          <Route path="/saglik" element={<Health />} />
+          <Route path="/ureme" element={<Breeding />} />
+          <Route path="/stok" element={<Stock />} />
+          <Route path="/ayarlar" element={<Settings />} />
+          <Route path="*" element={<p className="empty">Sayfa bulunamadı.</p>} />
+        </Routes>
+      </main>
+      <nav className="bottomnav">
+        {NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.to === '/'}>
+            <span aria-hidden>{n.icon}</span>
+            <span>{n.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
